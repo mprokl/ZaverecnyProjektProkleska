@@ -1,18 +1,12 @@
 <?php
-// try to connect to the database. //
-$db = new mysqli("localhost", "root", "", "insurance");
+// Use the model instead of direct database connection
+require_once 'model.php';
 
-// was the connection succesfull? //
-if ($db->connect_error) {
-    die("Connection failed: " . $db->connect_error);
-}
-
-// get data from the database //
-$sql = "SELECT * FROM customers";
-$result = $db->query($sql);
+// Get customers from the model
+$result = getCustomers();
 
 if ($result->num_rows > 0) {
-    // give data from the database to each row to show them //
+    // Display data with XSS protection
     ?>
     <table>
         <thead>
@@ -26,10 +20,10 @@ if ($result->num_rows > 0) {
         <tbody>
         <?php while($row = $result->fetch_assoc()): ?>
             <tr>
-                <td><?php echo $row["name"]; ?></td>
-                <td><?php echo $row["surname"]; ?></td>
-                <td><?php echo $row["age"]; ?></td>
-                <td><?php echo $row["phone_number"]; ?></td>
+                <td><?php echo htmlspecialchars($row["name"], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars($row["surname"], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars($row["age"], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars($row["phone_number"], ENT_QUOTES, 'UTF-8'); ?></td>
             </tr>
         <?php endwhile; ?>
         </tbody>
@@ -39,6 +33,5 @@ if ($result->num_rows > 0) {
     echo "No results";
 }
 
-// shut down the connection to the database //
-$db->close();
+// Note: Connection is closed in model.php functions
 ?>
